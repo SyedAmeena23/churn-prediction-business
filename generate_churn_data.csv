@@ -1,0 +1,32 @@
+import numpy as np
+import pandas as pd
+
+np.random.seed(42)
+
+n = 3000
+
+data = pd.DataFrame({
+    "tenure": np.random.randint(0, 72, n),
+    "MonthlyCharges": np.round(np.random.uniform(20, 120, n), 2),
+    "Contract": np.random.choice(
+        ["Month-to-month", "One year", "Two year"], n, p=[0.6, 0.2, 0.2]
+    ),
+    "InternetService": np.random.choice(
+        ["DSL", "Fiber optic", "No"], n, p=[0.4, 0.4, 0.2]
+    )
+})
+
+# churn probability logic (business-driven)
+churn_prob = (
+    0.4 * (data["Contract"] == "Month-to-month").astype(int)
+    + 0.3 * (data["tenure"] < 12).astype(int)
+    + 0.2 * (data["MonthlyCharges"] > 80).astype(int)
+)
+
+churn_prob = np.clip(churn_prob, 0, 0.9)
+
+data["Churn"] = np.random.binomial(1, churn_prob)
+
+data.to_csv("data/churn.csv", index=False)
+
+print("Synthetic churn dataset created: data/churn.csv")
